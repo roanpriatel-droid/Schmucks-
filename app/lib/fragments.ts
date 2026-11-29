@@ -168,6 +168,19 @@ export const CART_QUERY_FRAGMENT = `#graphql
       code
       applicable
     }
+    # Automatic discounts (Stack & Save) are allocated at cart level; without
+    # these the drawer showed the pre-discount subtotal only.
+    discountAllocations {
+      discountedAmount {
+        ...Money
+      }
+      ... on CartAutomaticDiscountAllocation {
+        title
+      }
+      ... on CartCodeDiscountAllocation {
+        code
+      }
+    }
   }
 ` as const;
 
