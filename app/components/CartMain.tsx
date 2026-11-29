@@ -1,10 +1,11 @@
-import {useOptimisticCart} from '@shopify/hydrogen';
+import {Money, useOptimisticCart} from '@shopify/hydrogen';
 import {Link} from 'react-router';
 import type {CartApiQueryFragment} from 'storefrontapi.generated';
 import {useAside} from '~/components/Aside';
 import {CartLineItem, type CartLine} from '~/components/CartLineItem';
 import {CartUpsell} from '~/components/CartUpsell';
 import {CartSummary} from './CartSummary';
+import {track} from '~/lib/analytics';
 
 export type CartLayout = 'page' | 'aside';
 
@@ -86,6 +87,31 @@ export function CartMain({layout, cart: originalCart}: CartMainProps) {
         )}
         {cartHasItems && <CartSummary cart={cart} layout={layout} />}
       </div>
+      {/* Drawer only: the checkout button pinned to the bottom of the drawer.
+          It's a direct child of the section (which spans all the content), so
+          position: sticky can hold it on screen at any scroll position. The
+          summary's own button is hidden in the drawer, so there's only one. */}
+      {cartHasItems && layout === 'aside' && cart?.checkoutUrl ? (
+        <div className="sx-drawer-checkout">
+          <a
+            className="sx-checkout"
+            href={cart.checkoutUrl}
+            target="_self"
+            onClick={() => track('begin_checkout')}
+          >
+            <p>
+              Commit to the Bit
+              {cart.cost?.totalAmount ? (
+                <>
+                  {' — '}
+                  <Money data={cart.cost.totalAmount} />
+                </>
+              ) : null}{' '}
+              &rarr;
+            </p>
+          </a>
+        </div>
+      ) : null}
     </section>
   );
 }

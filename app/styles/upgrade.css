@@ -475,3 +475,99 @@ h3 {
     line-height: 0.95;
   }
 }
+
+/* ---------- Cart drawer: items first, summary below, checkout always reachable ----------
+   Hydrogen's skeleton pins .cart-summary-aside absolutely to the bottom of the
+   drawer, sized for a subtotal and one button (250px). The Schmucks summary is
+   ~900px (meters, codes, trust cards), so pinned on top it covered every line
+   item and the +/− buttons — a shopper couldn't see or change what they'd
+   added. Now the drawer is a column: fixed header, one scrolling area (lines,
+   then summary), and the checkout button sticks to the bottom of that area. */
+.overlay > aside {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+.overlay > aside > main {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: 1rem 1rem 0;
+}
+.overlay > aside .cart-main,
+.overlay > aside .cart-main.with-discount {
+  height: auto;
+  max-height: none;
+  overflow: visible;
+}
+.cart-summary-aside {
+  position: static;
+  margin-top: 1.25rem;
+  padding-inline: 0;
+}
+/* In the drawer the checkout button lives in .sx-drawer-checkout (CartMain),
+   pinned to the bottom; hide the summary's copy so there's only one. */
+.cart-summary-aside .sx-checkout {
+  display: none;
+}
+.sx-drawer-checkout {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  background: var(--cream);
+  border-top: var(--line) solid var(--ink);
+  margin: 1rem -1rem 0;
+  padding: 0.85rem 1rem calc(0.85rem + env(safe-area-inset-bottom));
+}
+.sx-drawer-checkout .sx-checkout {
+  margin: 0;
+}
+
+/* Cart discount + total lines (Stack & Save shown before checkout). */
+.cart-discount-line dt {
+  font-weight: 600;
+  text-transform: none;
+}
+.cart-discount-line dd {
+  color: var(--ketchup);
+  font-weight: 800;
+}
+.cart-total-line {
+  border-top: 2px solid var(--ink);
+  padding-top: 0.5rem;
+  margin-top: 0.25rem;
+}
+.cart-total-line dd {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+}
+
+/* ---------- Only the drawer is a drawer ----------
+   app.css (Hydrogen skeleton) styles EVERY <aside> as the slide-out drawer:
+   position fixed, full height, parked off-screen right. Four in-page asides
+   inherited it — the cart upsell (it sat on top of the cart's line items, so
+   the +/− buttons couldn't be clicked), the Contact and Shipping & Returns
+   side panels (rendered off-screen, invisible), and the gift-guide tips.
+   This resets every non-drawer aside back into the page flow. Same
+   specificity as app.css's `aside` and loaded later, so it wins; each
+   component's own class rules (e.g. .sx-gift__tips sticky) still win over it. */
+aside:where(:not(.overlay > aside)) {
+  position: static;
+  top: auto;
+  right: auto;
+  width: auto;
+  height: auto;
+  box-shadow: none;
+  transform: none;
+  transition: none;
+  background: transparent;
+}
+.sx-drawer-checkout .sx-checkout {
+  padding-block: 0.8rem;
+}
+.sx-drawer-checkout .sx-checkout p {
+  margin: 0;
+  font-size: 1rem;
+}

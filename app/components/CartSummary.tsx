@@ -30,10 +30,16 @@ export function CartSummary({cart, layout}: CartSummaryProps) {
 
   const subtotal = Number(cart?.cost?.subtotalAmount?.amount ?? 0);
   const currency = cart?.cost?.subtotalAmount?.currencyCode ?? 'USD';
+  // Automatic discounts (Stack & Save) live at cart level. totalAmount is the
+  // post-discount figure — what free shipping is measured against at checkout.
+  const discounts = (cart?.discountAllocations ?? []).filter(
+    (d) => Number(d.discountedAmount?.amount ?? 0) > 0,
+  );
+  const afterDiscounts = Number(cart?.cost?.totalAmount?.amount ?? subtotal);
 
   return (
     <div aria-labelledby={summaryId} className={className}>
-      <FreeShipProgress subtotal={subtotal} currency={currency} />
+      <FreeShipProgress subtotal={afterDiscounts} currency={currency} />
       <StackProgress quantity={cart?.totalQuantity ?? 0} />
       <h4 id={summaryId}>The Damage</h4>
       <dl role="group" className="cart-subtotal">
@@ -46,6 +52,34 @@ export function CartSummary({cart, layout}: CartSummaryProps) {
           )}
         </dd>
       </dl>
+      {discounts.map((d) => (
+        <dl
+          role="group"
+          className="cart-subtotal cart-discount-line"
+          key={
+            ('title' in d && d.title) || ('code' in d && d.code) || 'discount'
+          }
+        >
+          <dt>
+            {'title' in d && d.title
+              ? d.title
+              : 'code' in d && d.code
+                ? `Code ${d.code}`
+                : 'Discount'}
+          </dt>
+          <dd>
+            −<Money data={d.discountedAmount} />
+          </dd>
+        </dl>
+      ))}
+      {discounts.length && cart?.cost?.totalAmount ? (
+        <dl role="group" className="cart-subtotal cart-total-line">
+          <dt>Total before shipping</dt>
+          <dd>
+            <Money data={cart.cost.totalAmount} />
+          </dd>
+        </dl>
+      ) : null}
       <CartDiscounts
         discountCodes={cart?.discountCodes}
         discountsHeadingId={discountsHeadingId}
@@ -56,25 +90,34 @@ export function CartSummary({cart, layout}: CartSummaryProps) {
         giftCardHeadingId={giftCardHeadingId}
         giftCardInputId={giftCardInputId}
       />
-      <CartCheckoutActions checkoutUrl={cart?.checkoutUrl} />
+      <CartCheckoutActions checkoutUrl={cart?.checkoutUrl} layout={layout} />
       <TrustRow />
     </div>
   );
 }
 
-function CartCheckoutActions({checkoutUrl}: {checkoutUrl?: string}) {
+function CartCheckoutActions({
+  checkoutUrl,
+  layout,
+}: {
+  checkoutUrl?: string;
+  layout: CartLayout;
+}) {
   if (!checkoutUrl) return null;
 
   return (
     <div>
-      <a
-        className="sx-checkout"
-        href={checkoutUrl}
-        target="_self"
-        onClick={() => track('begin_checkout')}
-      >
-        <p>Commit to the Bit &rarr;</p>
-      </a>
+      {/* In the drawer the button is pinned to the bottom by CartMain. */}
+      {layout === 'page' && (
+        <a
+          className="sx-checkout"
+          href={checkoutUrl}
+          target="_self"
+          onClick={() => track('begin_checkout')}
+        >
+          <p>Commit to the Bit &rarr;</p>
+        </a>
+      )}
       <ul className="sx-cart-trust">
         <li>↩ 30-day returns</li>
         <li>🔒 Secure checkout</li>
