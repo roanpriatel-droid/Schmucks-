@@ -266,13 +266,13 @@ export const POLICIES = {
 <h2>Made to order, then sent.</h2>
 <p>Nothing sits in a warehouse. Your shirt is printed after you order it, which takes up to 10 days before it ships. Delivery time is on top of that and depends on where you are.</p>
 <h3>Free shipping</h3>
-<p><strong>United States:</strong> free on orders of US$50 or more. <strong>Canada:</strong> free on orders of US$75 or more. Two shirts gets you there either way. Applied automatically at checkout — no code.</p>
+<p><strong>United States:</strong> free on orders of US$90 or more, measured after any Stack &amp; Save discount — that’s three shirts. Everywhere else, shipping is charged at the rates below. Applied automatically at checkout — no code.</p>
 <h3>What it costs otherwise</h3>
 <p>Charged by weight, so it goes up with the number of shirts rather than the price of them. Rates in US dollars:</p>
 <table>
 <thead><tr><th>Where</th><th>First shirt</th><th>Each extra</th></tr></thead>
 <tbody>
-<tr><td>United States</td><td>$4.95</td><td>+$2.40</td></tr>
+<tr><td>United States</td><td>$5.35</td><td>+$2.40</td></tr>
 <tr><td>Canada</td><td>$9.69</td><td>+$4.39</td></tr>
 <tr><td>European Union</td><td>$13.49</td><td>+$4.00</td></tr>
 <tr><td>Australia</td><td>$12.99</td><td>+$4.99</td></tr>
@@ -303,7 +303,22 @@ export const POLICIES = {
 export const STACK_TIERS = [
   {quantity: 2, percent: 10},
   {quantity: 3, percent: 20},
-  {quantity: 4, percent: 30},
+  {quantity: 4, percent: 25},
+];
+
+/**
+ * Free shipping — US only, US$90 after Stack & Save (i.e. three shirts).
+ * Canada and everywhere else pay Printify's real rate. This is what keeps every
+ * order at or above the 35% net-margin floor; see MARGIN FLOOR in
+ * app/data/commerce.ts and run margin-check.mjs before changing any of it.
+ */
+export const FREE_SHIPPING = [{country: 'US', min: 90}];
+
+/** Discounts that earlier versions of this script created and that must not coexist with the current ones. */
+export const RETIRED_DISCOUNT_TITLES = [
+  'Stack & Save — 4+ shirts, 30% off',
+  'Free shipping — US orders $50+',
+  'Free shipping — CA orders $75+',
 ];
 
 /** Alternative to Stack & Save: a one-time welcome code. Don't run both. */

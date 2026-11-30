@@ -10,7 +10,7 @@ import {STACK_DISCOUNT_LIVE} from '~/data/commerce';
 const TIERS = [
   {qty: 2, pct: 10},
   {qty: 3, pct: 20},
-  {qty: 4, pct: 30},
+  {qty: 4, pct: 25},
 ];
 const MAX_QTY = 4;
 
@@ -25,7 +25,7 @@ export function StackProgress({quantity}: {quantity: number}) {
 
   let msg: string;
   if (maxed) {
-    msg = `Maxed out — 30% off. A fully committed idiot.`;
+    msg = `Maxed out — 25% off. A fully committed idiot.`;
   } else if (next && current) {
     const more = next.qty - quantity;
     msg = `Saving ${current.pct}% · Add ${more} more to save ${next.pct}%`;
@@ -58,7 +58,7 @@ export function StackProgress({quantity}: {quantity: number}) {
         <span>1</span>
         <span>2 · 10%</span>
         <span>3 · 20%</span>
-        <span>4+ · 30%</span>
+        <span>4+ · 25%</span>
       </div>
     </div>
   );

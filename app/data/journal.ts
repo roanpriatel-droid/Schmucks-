@@ -78,7 +78,7 @@ export const JOURNAL: JournalArticle[] = [
       <h2>Get the size right</h2>
       <p>The shirts are a standard unisex fit, sizes S to 3XL. If you are guessing, go with their usual t-shirt size; if you are unsure between two, size up — a slightly big shirt gets worn, a tight one does not. The <a href="/pages/size-guide">size guide</a> has measurements if you can steal one of their shirts to compare.</p>
       <h2>Buy two</h2>
-      <p>Not as an upsell — it is genuinely the better gift. One for them, one for you, or a <a href="/gifts/for-couples">matching pair</a> for a couple. Two shirts take 10% off automatically, and in the US two shirts also clear free shipping.</p>
+      <p>Not as an upsell — it is genuinely the better gift. One for them, one for you, or a <a href="/gifts/for-couples">matching pair</a> for a couple. Two shirts take 10% off automatically.</p>
       <h2>Order early</h2>
       <p>Every shirt is printed after you order it, which takes up to 10 days before it ships. For a birthday or the holidays, give it two to three weeks. Browse every guide at <a href="/gifts">/gifts</a>.</p>
     `,

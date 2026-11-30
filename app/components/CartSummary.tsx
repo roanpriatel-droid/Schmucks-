@@ -162,8 +162,8 @@ function FreeShipProgress({
       <div className="sx-stackbar__msg">
         <span className="sx-stars">★</span>
         {unlocked
-          ? 'Free shipping unlocked.'
-          : `${fmt(remaining)} away from free shipping`}
+          ? 'Free US shipping unlocked.'
+          : `${fmt(remaining)} away from free US shipping`}
       </div>
       <div className="sx-stackbar__track">
         <div

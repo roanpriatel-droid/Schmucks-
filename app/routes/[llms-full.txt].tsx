@@ -5,7 +5,6 @@ import {
   CONTACT_EMAIL,
   FREE_SHIPPING_LIVE,
   FREE_SHIPPING_THRESHOLD,
-  FREE_SHIPPING_THRESHOLD_CA,
   GARMENT_FACTS,
   PRODUCTION_DAYS,
   RETURNS_DAYS,
@@ -79,7 +78,7 @@ export async function loader({request, context}: Route.LoaderArgs) {
   push('## Shipping and returns');
   push(`- Made to order: up to ${PRODUCTION_DAYS} days to print before shipping.`);
   if (FREE_SHIPPING_LIVE) {
-    push(`- Free shipping: US orders US$${FREE_SHIPPING_THRESHOLD}+, Canadian orders US$${FREE_SHIPPING_THRESHOLD_CA}+.`);
+    push(`- Free shipping: US orders of US$${FREE_SHIPPING_THRESHOLD}+ after Stack & Save (three shirts). Everywhere else is charged at the rates below.`);
   }
   for (const r of SHIPPING_RATES) {
     push(`- ${r.region}: $${r.first.toFixed(2)} first shirt, +$${r.extra.toFixed(2)} each extra (USD).`);

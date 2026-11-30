@@ -7,7 +7,7 @@ const TIERS = [
     qty: 4,
     label: 'Four+ Shirts',
     note: 'Fully committed idiot',
-    save: 'SAVE 30%',
+    save: 'SAVE 25%',
     best: true,
   },
 ];

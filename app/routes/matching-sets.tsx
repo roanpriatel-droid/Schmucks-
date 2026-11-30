@@ -76,7 +76,7 @@ const STEPS = [
   {
     n: '2',
     title: 'Add Both to Cart',
-    body: 'Two shirts clears the free-shipping threshold. It also commits you both to the bit in public.',
+    body: 'Two shirts takes 10% off automatically. It also commits you both to the bit in public.',
   },
   {
     n: '3',

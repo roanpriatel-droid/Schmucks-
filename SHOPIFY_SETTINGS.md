@@ -1,3 +1,8 @@
+> **Superseded 2026-11-30.** The recommendations below were written against a
+> $10.65 unit cost and a "75% gross margin" that ignored shipping and fees. Real
+> costs are $10.85–$13.91 and the live rules changed — see the "Margin floor"
+> section at the top of `NEEDS_INPUT.md` and `app/data/commerce.ts`.
+
 # Shopify settings to apply
 
 I could not make these changes myself. The `shpat_` token in `.env` has **read**

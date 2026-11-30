@@ -10,10 +10,9 @@ import {
 /**
  * Cart drawer upsell, shown while the cart holds a single shirt.
  *
- * The reason to add a second one has to be a promise checkout will keep. With
- * Stack & Save off, that's the free-shipping threshold — one $42 shirt sits
- * under it and two clear it. When the multi-buy discount goes live the tier
- * language comes back automatically.
+ * The reason to add a second one has to be a promise checkout will keep. That
+ * is the Stack & Save discount (2 shirts = 10% off). Free shipping starts at
+ * three shirts in the US, so it is no reason to add a *second* one.
  */
 export function CartUpsell({totalQuantity}: {totalQuantity: number}) {
   const {close} = useAside();
@@ -29,7 +28,7 @@ export function CartUpsell({totalQuantity}: {totalQuantity: number}) {
         {STACK_DISCOUNT_LIVE
           ? `Two shirts takes ${STACK_TIERS[0].percent}% off the lot, applied automatically at checkout. No code, no catch worth mentioning.`
           : FREE_SHIPPING_LIVE
-            ? `Orders over $${FREE_SHIPPING_THRESHOLD} ship free, and one shirt doesn’t get you there. Two do — and the second one is somebody else’s problem to explain.`
+            ? `US orders over $${FREE_SHIPPING_THRESHOLD} ship free, and one shirt doesn’t get you there. The second one is somebody else’s problem to explain.`
             : `One shirt is a decision. Two is a bit. The second one is somebody else’s problem to explain.`}
       </p>
       <div className="sx-upsell__ctas">

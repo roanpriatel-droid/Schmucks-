@@ -82,7 +82,7 @@ export function Footer({policies = []}: FooterProps) {
           <ul className="sx-footer__perks">
             <li>
               {FREE_SHIPPING_LIVE
-                ? `Free shipping over $${FREE_SHIPPING_THRESHOLD}`
+                ? `Free US shipping over $${FREE_SHIPPING_THRESHOLD}`
                 : `US shipping from $${US_SHIPPING_FROM.toFixed(2)}`}
             </li>
             <li>{RETURNS_DAYS}-day returns</li>

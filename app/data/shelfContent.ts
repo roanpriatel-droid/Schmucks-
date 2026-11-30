@@ -25,7 +25,7 @@ const SHARED_FAQ = {
   },
   shipping: {
     q: 'How long until it arrives?',
-    a: 'Every shirt is printed after you order it, which takes up to 10 days, then it ships. US orders of $50 or more ship free — two shirts get you there.',
+    a: 'Every shirt is printed after you order it, which takes up to 10 days, then it ships. US orders of $90 or more ship free — three shirts get you there.',
   },
 };
 
@@ -93,7 +93,7 @@ export const SHELF_GUIDES: Record<string, ShelfGuide> = {
     faq: [
       {
         q: 'Can I get matching shirts for a group trip?',
-        a: 'Any design can be ordered in any quantity, and Stack & Save takes 30% off orders of four shirts or more, automatically at checkout.',
+        a: 'Any design can be ordered in any quantity, and Stack & Save takes 25% off orders of four shirts or more, automatically at checkout.',
       },
       SHARED_FAQ.quality,
       SHARED_FAQ.shipping,
@@ -148,7 +148,7 @@ export const SHELF_GUIDES: Record<string, ShelfGuide> = {
       },
       {
         q: 'How does the couples discount work?',
-        a: 'It’s Stack & Save: 2 shirts take 10% off, 3 take 20%, 4 or more take 30%, applied automatically at checkout.',
+        a: 'It’s Stack & Save: 2 shirts take 10% off, 3 take 20%, 4 or more take 25%, applied automatically at checkout.',
       },
       SHARED_FAQ.shipping,
     ],
