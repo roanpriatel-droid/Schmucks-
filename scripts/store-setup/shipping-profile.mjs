@@ -14,10 +14,25 @@
  * has one, otherwise "Printed to order (up to 10 days), then shipped".
  * Idempotent: an existing "Printify — All" profile is reused; only variants
  * not already in it are moved.
+ *
+ *   node scripts/store-setup/shipping-profile.mjs --fix-us-rates [--apply]
+ *       # raise every United States weight tier to Printify's real quote
+ *
+ * Printify's shipping calculator quotes 5.35 USD for one shirt to any US
+ * address (+2.40 each extra) as of 2026-11-30, while its catalogue profile —
+ * which this script copied — says 4.95. That under-charged 0.40 on every US
+ * order. --fix-us-rates adds US_SURCHARGE to every US tier in the existing
+ * profile; it is idempotent (skips a zone whose cheapest tier is already at
+ * the target) and never touches other zones. The surcharge is also applied to
+ * US tiers when the profile is first created.
  */
 import {APPLY, ARGS, change, gql, mutate, paginate, log} from './lib.mjs';
 
 const NAME = 'Printify — All';
+/** Printify's real US quote minus the catalogue profile it was copied from: 5.35 − 4.95. */
+const US_SURCHARGE = 0.4;
+/** The cheapest US tier must be at least this after the fix. */
+const US_FIRST_TARGET = 5.35;
 const FALLBACK_DESC = 'Printed to order (up to 10 days), then shipped';
 
 const PROFILES_Q = `#graphql
@@ -124,11 +139,14 @@ function zoneInput(zone) {
       ? `Printed to order (up to 10 days), then ${t.transit.replace(/-/g, '–')} in transit`
       : FALLBACK_DESC;
 
+  const isUS = countries.length === 1 && countries[0].code === 'US';
   const methods = tiers.map((t) => ({
     name: 'Standard',
     description: description(t),
     active: true,
-    rateDefinition: {price: {amount: t.price.toFixed(2), currencyCode: t.currency}},
+    rateDefinition: {
+      price: {amount: (t.price + (isUS ? US_SURCHARGE : 0)).toFixed(2), currencyCode: t.currency},
+    },
     weightConditionsToCreate: [
       {operator: 'GREATER_THAN_OR_EQUAL_TO', criteria: {value: t.min, unit: t.unit}},
       {operator: 'LESS_THAN_OR_EQUAL_TO', criteria: {value: t.max, unit: t.unit}},
@@ -140,6 +158,65 @@ function zoneInput(zone) {
   return {name, countries, methodDefinitionsToCreate: methods};
 }
 
+const US_FIX_Q = `#graphql
+  query ShipUsFix($id: ID!) {
+    deliveryProfile(id: $id) {
+      profileLocationGroups {
+        locationGroup { id }
+        locationGroupZones(first: 20) {
+          nodes {
+            zone { id name countries { code { countryCode } } }
+            methodDefinitions(first: 60) {
+              nodes {
+                id name active
+                rateProvider { ... on DeliveryRateDefinition { id price { amount currencyCode } } }
+              }
+            }
+          }
+        }
+      }
+    }
+  }`;
+
+async function fixUsRates(target) {
+  const {deliveryProfile} = await gql(US_FIX_Q, {id: target.id});
+  for (const group of deliveryProfile.profileLocationGroups) {
+    const usZones = group.locationGroupZones.nodes.filter(
+      (z) => z.zone.countries.length === 1 && z.zone.countries[0].code.countryCode === 'US',
+    );
+    if (!usZones.length) throw new Error('No United States zone found in the profile.');
+    const zonesToUpdate = [];
+    for (const z of usZones) {
+      const active = z.methodDefinitions.nodes.filter((m) => m.active);
+      const cheapest = Math.min(...active.map((m) => Number(m.rateProvider.price.amount)));
+      if (cheapest >= US_FIRST_TARGET - 0.005) {
+        log(`  ✓ US zone already at or above ${US_FIRST_TARGET.toFixed(2)} (cheapest tier ${cheapest.toFixed(2)})`);
+        continue;
+      }
+      const methodDefinitionsToUpdate = z.methodDefinitions.nodes.map((m) => ({
+        id: m.id,
+        rateDefinition: {
+          id: m.rateProvider.id,
+          price: {
+            amount: (Number(m.rateProvider.price.amount) + US_SURCHARGE).toFixed(2),
+            currencyCode: m.rateProvider.price.currencyCode,
+          },
+        },
+      }));
+      log(`  US zone: ${methodDefinitionsToUpdate.length} tiers, cheapest ${cheapest.toFixed(2)} → ${(cheapest + US_SURCHARGE).toFixed(2)}`);
+      zonesToUpdate.push({id: z.zone.id, methodDefinitionsToUpdate});
+    }
+    if (!zonesToUpdate.length) continue;
+    await change(`raise US rate tiers by ${US_SURCHARGE.toFixed(2)}`, () =>
+      mutate(
+        UPDATE,
+        {id: target.id, profile: {locationGroupsToUpdate: [{id: group.locationGroup.id, zonesToUpdate}]}},
+        'deliveryProfileUpdate',
+      ),
+    );
+  }
+}
+
 async function main() {
   log(APPLY ? 'APPLY MODE' : 'DRY RUN — add --apply to write.');
   const {deliveryProfiles, locations} = await gql(PROFILES_Q);
@@ -147,6 +224,11 @@ async function main() {
   const source = deliveryProfiles.nodes.find(isPrintifyProfile);
   let target = deliveryProfiles.nodes.find((p) => p.name === NAME);
   if (!printifyLoc) throw new Error('No Printify location.');
+
+  if (ARGS.has('--fix-us-rates')) {
+    if (!target) throw new Error(`"${NAME}" doesn't exist yet — run without flags first.`);
+    return fixUsRates(target);
+  }
 
   if (ARGS.has('--revert')) {
     if (!source || !target) throw new Error('Need both profiles to revert.');

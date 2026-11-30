@@ -1,5 +1,45 @@
 # Needs Real-World Input
 
+## Margin floor 2026-11-30 — Shopify admin steps still to run (read first)
+
+Goal: **no order nets under 35%** after Printify cost, the shipping Printify
+bills us, and payment fees. Checked with `node scripts/store-setup/margin-check.mjs`
+(offline; exits 1 if any order in any region at any basket size is under the
+floor, every shirt costed as the dearest size, 3XL).
+
+What the Printify API showed (2026-11-30): shirts cost **$10.85 (S–XL), $12.70
+(2XL), $13.91 (3XL)** — not the $10.65 older docs quote — against a flat $42.
+Printify's shipping calculator bills **$5.35 + $2.40 each** for the US, not the
+$4.95 the store charged.
+
+Old rules, worst case 28.3% (Canada, 4+ shirts: free shipping absorbed
+$9.69 + $4.39 per extra shirt, on top of 30% off). New rules, worst case
+**40.9%** (Australia, 4 shirts):
+
+1. Free shipping is **US only**, from **$90** after Stack & Save (three shirts).
+   Canada pays Printify's rate like everyone else.
+2. Top Stack & Save tier **25%** (was 30%). 2 = 10%, 3 = 20% unchanged.
+3. US shipping charged at **$5.35 + $2.40** (was $4.95).
+
+The storefront code and copy already say this. **Shopify does not yet** — until
+these run, the live checkout still has the old discounts and rates, so deploy
+the code and run them together (needs the Admin token in `scripts/store-setup/.env`):
+
+```bash
+node scripts/store-setup/apply.mjs --only=none --stack-and-save --free-shipping            # dry run
+node scripts/store-setup/apply.mjs --only=none --stack-and-save --free-shipping --apply    # creates 4+ @ 25% and US $90, deletes the old 30% / $50 / CA $75 discounts
+node scripts/store-setup/shipping-profile.mjs --fix-us-rates                               # dry run
+node scripts/store-setup/shipping-profile.mjs --fix-us-rates --apply                       # US tiers +$0.40
+node scripts/store-setup/apply.mjs --only=policies --overwrite-policies --apply            # shipping policy text
+node scripts/store-setup/cart-test.mjs                                                     # expect: US 3 shirts ships free, US 2 shirts and CA never do, 4 shirts = 25% off
+```
+
+Not done / not verifiable from here: the Shopify-side run above (no Shopify
+credentials in the build environment), tax/VAT, chargebacks, and whether
+Printify Premium (up to ~20% off product cost) is on — if it is, the costs above
+may already include it. Optional extra margin: +$2 on 2XL and +$3 on 3XL
+(Printify charges $1.85 / $3.06 more for them); not needed for the floor.
+
 ## Store status 2026-11-24 (store-setup session) — read this first
 
 The live store is **x1ugph-ad.myshopify.com** (USD, business in Canada). It was empty;

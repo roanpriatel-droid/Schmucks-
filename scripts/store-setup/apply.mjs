@@ -9,9 +9,9 @@
  *
  * Steps (default set): collections, products, publish, menus, policies
  * Opt-in steps (commercial decisions — never run unless named):
- *   --stack-and-save        automatic 2+/3/4+ = 10/20/30% (what the site is built for)
+ *   --stack-and-save        automatic 2+/3/4+ = 10/20/25% (what the site is built for)
  *   --welcome-code          FIRSTMISTAKE, 15% once per customer (instead of the above)
- *   --free-shipping         automatic free shipping: US ≥ $50, Canada ≥ $75
+ *   --free-shipping         automatic free shipping: US only, ≥ $90 after Stack & Save
  *   --overwrite-policies    replace policies that already have text
  *   --publish-to=all        publish to every channel, not just Online Store / Hydrogen / Shop
  *
@@ -35,6 +35,8 @@ import {
   POLICIES,
   PRODUCT_TYPE,
   STACK_TIERS,
+  FREE_SHIPPING,
+  RETIRED_DISCOUNT_TITLES,
   TSHIRT_CATEGORY,
   WELCOME_CODE,
   EXCLUDED_COUNTRIES,
@@ -215,6 +217,14 @@ const CODE_BASIC_CREATE = `#graphql
   mutation SetupCodeBasic($d: DiscountCodeBasicInput!) {
     discountCodeBasicCreate(basicCodeDiscount: $d) {
       codeDiscountNode { id }
+      userErrors { field message }
+    }
+  }`;
+
+const AUTO_DELETE = `#graphql
+  mutation SetupAutoDelete($id: ID!) {
+    discountAutomaticDelete(id: $id) {
+      deletedAutomaticDiscountId
       userErrors { field message }
     }
   }`;
@@ -671,6 +681,28 @@ async function stepStackAndSave() {
     );
     bump('discounts');
   }
+  await retireOldDiscounts('Stack & Save');
+}
+
+/**
+ * Delete automatic discounts from earlier versions of this script (the 30% tier
+ * and the old US $50 / Canada $75 free-shipping rules), for one family of
+ * discounts at a time so the replacement always exists first. Shopify applies the best
+ * discount that qualifies, so leaving them in place would silently defeat the
+ * margin floor. Safe to re-run: only exact titles in RETIRED_DISCOUNT_TITLES.
+ */
+async function retireOldDiscounts(prefix) {
+  const {discountNodes} = await gql(DISCOUNTS_Q);
+  const stale = discountNodes.nodes.filter(
+    (n) => RETIRED_DISCOUNT_TITLES.includes(n.discount?.title) && n.discount.title.startsWith(prefix),
+  );
+  if (!stale.length) return log('  ✓ no retired discounts left to remove');
+  for (const n of stale) {
+    await change(`delete retired discount "${n.discount.title}"`, () =>
+      mutate(AUTO_DELETE, {id: n.id}, 'discountAutomaticDelete'),
+    );
+    bump('discounts');
+  }
 }
 
 async function stepWelcomeCode() {
@@ -701,10 +733,7 @@ async function stepWelcomeCode() {
 async function stepFreeShipping() {
   log('\n▸ Free shipping (automatic)');
   const titles = await existingDiscountTitles();
-  for (const [country, min] of [
-    ['US', 50],
-    ['CA', 75],
-  ]) {
+  for (const {country, min} of FREE_SHIPPING) {
     const title = `Free shipping — ${country} orders $${min}+`;
     if (titles.has(title)) {
       log(`  ✓ ${title}`);
@@ -727,6 +756,7 @@ async function stepFreeShipping() {
     );
     bump('discounts');
   }
+  await retireOldDiscounts('Free shipping');
 }
 
 // ------------------------------------------------------------------ run

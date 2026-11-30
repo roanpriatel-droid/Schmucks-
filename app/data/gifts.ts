@@ -88,13 +88,13 @@ export const GIFTS: Gift[] = [
     title: 'Funny Drinking Shirts',
     short: 'For drinkers',
     description:
-      'Funny drinking and party shirts — open bar athletes, last-call legends and the sober-ish. Four or more take 30% off for group trips.',
+      'Funny drinking and party shirts — open bar athletes, last-call legends and the sober-ish. Four or more take 25% off for group trips.',
     intro: [
       'For the bar, the function and the morning after. Habits you’ve stopped apologising for, set in a typeface that suggests you’ve thought about it.',
     ],
     query: 'tag:vices',
     tips: [
-      'Buying for a group? Four or more shirts take 30% off automatically.',
+      'Buying for a group? Four or more shirts take 25% off automatically.',
       'Allow up to 10 days to print before a trip or a party.',
     ],
   },
@@ -109,7 +109,7 @@ export const GIFTS: Gift[] = [
     ],
     query: 'tag:vices OR title:*Wedding* OR title:*Best Man* OR title:*Single*',
     tips: [
-      'Four or more shirts take 30% off, automatically — mix and match freely.',
+      'Four or more shirts take 25% off, automatically — mix and match freely.',
       'Order at least two weeks ahead so every shirt is printed and delivered in time.',
     ],
   },
@@ -140,7 +140,7 @@ export const GIFTS: Gift[] = [
     query: 'tag:terms-and-conditions',
     tips: [
       'These are the only designs we’d call office-safe. The rest of the shop is not.',
-      'Buying for the team? Four or more take 30% off automatically.',
+      'Buying for the team? Four or more take 25% off automatically.',
     ],
   },
 ];

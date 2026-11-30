@@ -27,9 +27,9 @@ The site says returns are "30-day, no questions." Because every shirt is
 **printed to order**, a returned shirt cannot go back into stock and **Printify
 will not reimburse you for a change of mind** — they only replace defective or
 misprinted items. So a buyer's-remorse return costs you the full $10.65
-production cost plus whatever shipping you've absorbed, against a $42 sale.
+production cost ($10.85–$13.91 by size, as of 2026-11-30) plus whatever shipping you've absorbed, against a $42 sale.
 
-At a 75% gross margin that's affordable and a generous policy converts well, so
+At roughly a 70% product margin (40%+ net of shipping and fees on every order) that's affordable and a generous policy converts well, so
 I'd keep it. But you should be choosing it knowingly. The draft below reflects
 the generous version, with two sensible limits: the customer pays return
 postage, and defects/misprints are always free to replace.

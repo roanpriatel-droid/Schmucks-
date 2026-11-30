@@ -12,45 +12,61 @@
  */
 
 /**
+ * MARGIN FLOOR — every order must keep at least 35% net profit.
+ *
+ * "Net" = cash collected (merchandise after discounts + any shipping paid)
+ * minus Printify production cost, minus the shipping Printify bills us, minus
+ * payment fees (assumed 2.9% + $0.30, plus ~1.75% CAD payout conversion).
+ * Printify costs (verified via the Printify API 2026-11-30): $10.85 S–XL,
+ * $12.70 2XL, $13.91 3XL, against a flat $42.00.
+ *
+ * Worst case across every region and basket size 1–30, with EVERY shirt a
+ * 3XL, under the rules below: 40.9% (Australia, 4 shirts). Under the old
+ * rules (30% tier, free shipping to Canada from $75) it was 28.3% — Canada,
+ * 4+ shirts. Do not loosen any of the three levers below without re-running
+ * that check (scripts/store-setup/margin-check.mjs).
+ *   1. Free shipping is US-only. Canada pays Printify's real rate, because
+ *      absorbing $9.69 + $4.39 per extra shirt is what broke the floor.
+ *   2. Free shipping needs $90 after Stack & Save, i.e. three shirts. Two
+ *      shirts already get 10% off; giving free shipping on top of it was a
+ *      double discount.
+ *   3. The top Stack & Save tier is 25%, not 30%.
+ */
+
+/**
  * Is there free shipping over a threshold?
  *
- * TRUE as of 2026-11-24, on the store at x1ugph-ad.myshopify.com. Two
- * automatic free-shipping discounts exist (scripts/store-setup, --free-shipping):
- *   United States — order subtotal ≥ US$50
- *   Canada        — order subtotal ≥ US$75
- * Verified with `node scripts/store-setup/cart-test.mjs`: a two-shirt Canadian
- * cart applies "Free shipping — CA orders $75+". The subtotal is measured after
- * Stack & Save, so two shirts ($75.60) still clear both thresholds.
+ * TRUE as of 2026-11-30, on the store at x1ugph-ad.myshopify.com: one
+ * automatic free-shipping discount, United States only, order subtotal ≥
+ * US$90 (measured after Stack & Save, so three shirts at $100.80 clear it and
+ * two at $75.60 don't). Created by `apply.mjs --free-shipping`, which also
+ * retires the old US $50 / Canada $75 discounts.
  *
- * If either discount is deleted in admin, set this back to false — every
- * free-shipping claim on the site switches off at once.
+ * If it is deleted in admin, set this back to false — every free-shipping
+ * claim on the site switches off at once.
  */
 export const FREE_SHIPPING_LIVE = true;
 
-/**
- * Threshold used only when FREE_SHIPPING_LIVE is true. Kept so the copy can
- * come back unchanged the moment a real rate exists.
- */
-export const FREE_SHIPPING_THRESHOLD = 50;
-
-/** Canada's threshold, in US dollars (the store and every market price in USD). */
-export const FREE_SHIPPING_THRESHOLD_CA = 75;
+/** US free-shipping threshold, in US dollars, after Stack & Save. */
+export const FREE_SHIPPING_THRESHOLD = 90;
 
 /**
- * Cheapest real US shipping rate: the Printify profile's United States zone
- * starts at $4.95 for the lightest weight bracket (verified 2026-11-24).
+ * Cheapest real US shipping rate: Printify's own quote for one shirt to any US
+ * address is $5.35 (verified 2026-11-30 against Printify's shipping
+ * calculator; its catalogue profile still lists $4.95, which under-charged us
+ * $0.40 on every US order).
  * Used instead of a free-shipping promise so the site still says something
  * concrete about delivery cost.
  */
-export const US_SHIPPING_FROM = 4.95;
+export const US_SHIPPING_FROM = 5.35;
 
 /**
  * Real shipping rates (USD), from the Printify delivery profile on the store —
  * Printify's cost for blueprint 6 / provider 29 passed straight through,
- * first item + each extra. Verified 2026-11-24 via the Admin API.
+ * first item + each extra. Re-verified 2026-11-30 via Printify's shipping calculator.
  */
 export const SHIPPING_RATES = [
-  {region: 'United States', first: 4.95, extra: 2.4},
+  {region: 'United States', first: 5.35, extra: 2.4},
   {region: 'Canada', first: 9.69, extra: 4.39},
   {region: 'European Union', first: 13.49, extra: 4.0},
   {region: 'Australia', first: 12.99, extra: 4.99},
@@ -71,11 +87,11 @@ export const PRODUCTION_DAYS = 10;
 /**
  * Is the Stack & Save multi-buy discount actually live at checkout?
  *
- * TRUE as of 2026-11-24. Three automatic discounts exist (2 = 10%, 3 = 20%,
- * 4+ = 30%; they don't combine, Shopify applies the best). Verified with
- * `node scripts/store-setup/cart-test.mjs`, which prices real carts:
- *   1 shirt $42.00 · 2 → $75.60 (−8.40) · 3 → $100.80 (−25.20) · 4 → $117.60 (−50.40)
- * in both USD and CAD.
+ * TRUE. Three automatic discounts (2 = 10%, 3 = 20%, 4+ = 25%; they don't
+ * combine, Shopify applies the best). The 4+ tier was 30% until 2026-11-30,
+ * when it was cut to hold the 35% margin floor (see MARGIN FLOOR above).
+ * `node scripts/store-setup/cart-test.mjs` prices real carts:
+ *   1 shirt $42.00 · 2 → $75.60 (−8.40) · 3 → $100.80 (−25.20) · 4 → $126.00 (−42.00)
  *
  * If the discounts are deleted or edited in admin, set this back to false.
  */
@@ -87,7 +103,7 @@ export const STACK_DISCOUNT_LIVE = true;
 export const STACK_TIERS = [
   {quantity: 2, percent: 10},
   {quantity: 3, percent: 20},
-  {quantity: 4, percent: 30},
+  {quantity: 4, percent: 25},
 ] as const;
 
 /**
@@ -189,7 +205,7 @@ export const CONTACT_EMAIL = 'roanpriatel389@gmail.com';
  * longer invents one — the pair stands on being a pair.
  */
 export const MULTI_BUY_LINE = FREE_SHIPPING_LIVE
-  ? `Free shipping kicks in over $${FREE_SHIPPING_THRESHOLD} — one shirt doesn't get you there, two do.`
+  ? `US orders over $${FREE_SHIPPING_THRESHOLD} ship free — that's three shirts, after Stack & Save.`
   : `Two people, two shirts, one running joke. Sizes are chosen separately, so nobody has to compromise.`;
 
 export function stackTierFor(quantity: number) {

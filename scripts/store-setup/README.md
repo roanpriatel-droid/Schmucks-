@@ -49,9 +49,9 @@ node scripts/store-setup/printify-sync.mjs   # dry run: what Printify would publ
 
 | Flag | What | Then in code |
 |---|---|---|
-| `--stack-and-save` | Automatic 2 = 10%, 3 = 20%, 4+ = 30% | `STACK_DISCOUNT_LIVE = true` |
+| `--stack-and-save` | Automatic 2 = 10%, 3 = 20%, 4+ = 25% (also deletes the old 30% tier) | `STACK_DISCOUNT_LIVE = true` |
 | `--welcome-code` | `FIRSTMISTAKE`, 15% once per customer (not with the above) | — |
-| `--free-shipping` | Automatic free shipping, US ≥ $50, Canada ≥ $75 | `FREE_SHIPPING_LIVE = true` |
+| `--free-shipping` | Automatic free shipping, **US only**, ≥ $90 after Stack & Save (also deletes the old US $50 / CA $75 rules) | `FREE_SHIPPING_LIVE = true` |
 
 After flipping a flag, re-run the cart test described in `app/data/commerce.ts`.
 
