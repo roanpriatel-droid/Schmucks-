@@ -47,6 +47,12 @@ export const EXCLUDED_COUNTRIES = {
   AQ: 'uninhabited',
   BV: 'uninhabited',
   HM: 'uninhabited',
+  // Found 2026-12-02 with shippable-check.mjs: Printify's shipping calculator
+  // returns 404 for these, i.e. it has no rate and cannot fulfil an order.
+  AC: 'Printify has no shipping rate (Ascension Island)',
+  BQ: 'Printify has no shipping rate (Caribbean Netherlands)',
+  CW: 'Printify has no shipping rate (Curaçao)',
+  TA: 'Printify has no shipping rate (Tristan da Cunha)',
 };
 
 /** Every product that is a tee carries this tag; the Tees collection uses it. */

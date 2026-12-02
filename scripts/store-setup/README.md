@@ -30,6 +30,7 @@ write_inventory read_orders read_content
 ```bash
 node scripts/store-setup/validate.mjs        # check every query against the real Admin schema
 node scripts/store-setup/audit.mjs           # read-only report + full JSON backup
+node scripts/store-setup/shippable-check.mjs # every sold-to country must have a Printify shipping rate
 node scripts/store-setup/apply.mjs           # dry run: prints every change
 node scripts/store-setup/apply.mjs --apply   # make them
 node scripts/store-setup/printify-sync.mjs   # dry run: what Printify would publish
