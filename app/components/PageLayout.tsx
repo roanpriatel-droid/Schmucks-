@@ -10,6 +10,7 @@ import {Footer} from '~/components/Footer';
 import {Header, HeaderMenu} from '~/components/Header';
 import {AnnouncementBar} from '~/components/home/AnnouncementBar';
 import {EmailModal} from '~/components/EmailModal';
+import {SearchBand} from '~/components/SearchBar';
 import {CartMain} from '~/components/CartMain';
 import {SkeletonLines} from '~/components/Skeleton';
 import {
@@ -51,6 +52,7 @@ export function PageLayout({
           publicStoreDomain={publicStoreDomain}
         />
       )}
+      <SearchBand />
       <main id="main-content">{children}</main>
       <Footer
         footer={footer}

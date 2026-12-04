@@ -1,6 +1,7 @@
 import {useEffect, useState} from 'react';
 import {useFetcher} from 'react-router';
 import {Badge} from '~/components/brand/Brand';
+import {SEARCH_INPUT_ID} from '~/components/SearchBar';
 import {NewsletterForm} from '~/components/NewsletterForm';
 import type {NewsletterResult} from '~/routes/api.newsletter';
 
@@ -39,6 +40,13 @@ export function EmailModal() {
     };
 
     const show = () => {
+      // Never cover the results of someone who is mid-search: wait a few
+      // seconds and ask again.
+      if (document.activeElement?.id === SEARCH_INPUT_ID) {
+        window.clearTimeout(timer);
+        timer = window.setTimeout(show, 8000);
+        return;
+      }
       setOpen(true);
       markSeen();
       cleanup();
@@ -48,7 +56,7 @@ export function EmailModal() {
       if (e.clientY <= 0) show();
     };
 
-    const timer = window.setTimeout(show, DELAY_MS);
+    let timer = window.setTimeout(show, DELAY_MS);
     document.addEventListener('mouseout', onLeave);
 
     function cleanup() {

@@ -6300,3 +6300,408 @@ details[open] .sx-faq__q::after {
 .sx-ratetable table {
   width: 100%;
 }
+
+/* ============================================================
+   Search bar — the band under the header on every page, and the big
+   "got a shirt in mind?" version on the homepage. Locked palette, flat,
+   square, 3px outlines, hard shadows. See components/SearchBar.tsx.
+   ============================================================ */
+.sx-searchband {
+  position: relative;
+  /* Above page content (hero is z-index 2) so the results panel overlays it,
+     below the sticky header (50) and the aside overlays. */
+  z-index: 40;
+  background: var(--mustard);
+  border-bottom: var(--line-thick) solid var(--ink);
+  padding-block: clamp(0.8rem, 2.4vw, 1.15rem);
+}
+.sx-searchband--home {
+  padding-block: clamp(1.75rem, 5vw, 3rem);
+}
+.sx-searchband__eyebrow {
+  color: var(--ink);
+  text-align: center;
+  margin: 0 0 0.4rem;
+}
+.sx-searchband__title {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  text-align: center;
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  font-size: clamp(1.9rem, 6.5vw, 3.4rem);
+  color: var(--ink);
+  margin: 0 0 clamp(1rem, 3vw, 1.6rem);
+}
+.sx-searchband .sx-wrap {
+  max-width: 1000px;
+}
+.sx-searchband:not(.sx-searchband--home) .sx-wrap {
+  max-width: var(--wrap);
+}
+
+.sx-searchbar {
+  position: relative;
+}
+.sx-searchbar__form {
+  display: flex;
+  align-items: stretch;
+  gap: 0.7rem;
+  margin: 0;
+  /* reset.css caps every <form> at 400px from 768px up; the search bar is the
+     width of its band. */
+  max-width: none;
+  width: 100%;
+}
+.sx-searchbar__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.sx-searchbar__field {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.sx-searchbar__glyph {
+  position: absolute;
+  left: 0.95rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  color: var(--ink);
+  pointer-events: none;
+  /* The focused input gets a transform (its own stacking context) and would
+     otherwise paint over this. */
+  z-index: 1;
+}
+.sx-searchbar input[type='search'] {
+  display: block;
+  width: 100%;
+  height: 54px;
+  margin: 0;
+  padding: 0 3.1rem 0 3.1rem;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--cream);
+  border: var(--line) solid var(--ink);
+  border-radius: 0;
+  box-shadow: 4px 4px 0 var(--ink);
+  appearance: none;
+  -webkit-appearance: none;
+  transition:
+    transform 90ms ease,
+    box-shadow 90ms ease;
+}
+.sx-searchbar--hero input[type='search'] {
+  height: 64px;
+  font-size: 1.15rem;
+  box-shadow: 6px 6px 0 var(--ink);
+}
+.sx-searchbar input[type='search']::placeholder {
+  color: var(--ink);
+  opacity: 0.62;
+  font-weight: 500;
+}
+.sx-searchbar input[type='search']::-webkit-search-cancel-button,
+.sx-searchbar input[type='search']::-webkit-search-decoration {
+  -webkit-appearance: none;
+  display: none;
+}
+.sx-searchbar input[type='search']:focus {
+  outline: 3px solid var(--ketchup);
+  outline-offset: 2px;
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.sx-searchbar__kbd {
+  position: absolute;
+  right: 0.9rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 0.8rem;
+  line-height: 1;
+  padding: 0.3rem 0.5rem;
+  color: var(--ink);
+  background: var(--cream-shade);
+  border: 2px solid var(--ink);
+  pointer-events: none;
+}
+.sx-searchbar__clear {
+  position: absolute;
+  right: 0.35rem;
+  top: 50%;
+  transform: translateY(-50%);
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.7rem;
+  line-height: 1;
+  font-weight: 800;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+.sx-searchbar__clear:hover {
+  color: var(--ketchup);
+}
+.sx-searchbar__go {
+  flex: 0 0 auto;
+  height: 54px;
+  padding: 0 1.5rem;
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cream);
+  background: var(--ketchup);
+  border: var(--line) solid var(--ink);
+  border-radius: 0;
+  box-shadow: 4px 4px 0 var(--ink);
+  cursor: pointer;
+  transition:
+    transform 90ms ease,
+    box-shadow 90ms ease;
+}
+.sx-searchbar--hero .sx-searchbar__go {
+  height: 64px;
+  padding: 0 2rem;
+  font-size: 1rem;
+  box-shadow: 6px 6px 0 var(--ink);
+}
+.sx-searchbar__go:hover {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.sx-searchbar__go:active {
+  transform: translate(4px, 4px);
+  box-shadow: 0 0 0 var(--ink);
+}
+.sx-searchbar__go:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* Results panel */
+.sx-searchbar__panel {
+  position: absolute;
+  z-index: 60;
+  left: 0;
+  right: 0;
+  top: calc(100% + 12px);
+  max-height: min(70vh, 560px);
+  overflow-y: auto;
+  background: var(--cream);
+  border: var(--line) solid var(--ink);
+  box-shadow: var(--shadow-hard);
+  text-align: left;
+}
+.sx-searchbar__results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.sx-searchbar__results > li {
+  border-bottom: 2px solid var(--ink);
+}
+.sx-searchbar__results > li:last-child {
+  border-bottom: 0;
+}
+.sx-searchbar__results > li.is-active {
+  background: var(--mustard);
+}
+.sx-searchbar__result {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.6rem 0.9rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+.sx-searchbar__result:hover {
+  text-decoration: none;
+}
+.sx-searchbar__thumb {
+  display: block;
+  width: 64px;
+  height: 64px;
+  background: var(--cream-shade);
+  border: 2px solid var(--ink);
+  overflow: hidden;
+}
+.sx-searchbar__thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sx-searchbar__title {
+  font-weight: 800;
+  font-size: 0.98rem;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.sx-searchbar__price {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  white-space: nowrap;
+}
+.sx-searchbar__all {
+  display: block;
+  padding: 0.9rem 1rem;
+  font-weight: 800;
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+  text-decoration: none;
+}
+.sx-searchbar__all:hover {
+  text-decoration: underline;
+}
+.sx-searchbar__status,
+.sx-searchbar__none {
+  margin: 0;
+  padding: 1.1rem 1rem;
+  font-weight: 600;
+}
+.sx-searchbar__none p {
+  margin: 0;
+}
+.sx-searchbar__hint {
+  margin-top: 0.35rem !important;
+  font-weight: 500;
+}
+.sx-searchbar__hint a {
+  font-weight: 800;
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+/* Popular searches (the panel when the box is empty, and the homepage row) */
+.sx-searchbar__popular {
+  padding: 0.9rem 1rem 1rem;
+}
+.sx-searchbar__eyebrow {
+  margin: 0 0 0.6rem;
+  font-weight: 800;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.sx-searchbar__popular ul,
+.sx-searchband__chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.sx-searchband__chips {
+  justify-content: center;
+  align-items: center;
+  margin-top: 1.1rem;
+}
+.sx-searchband__chips-label {
+  font-weight: 800;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink);
+  margin-right: 0.25rem;
+}
+.sx-searchbar__chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0.3rem 0.85rem;
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--cream);
+  border: 2px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  text-decoration: none;
+}
+.sx-searchbar__chip:hover {
+  background: var(--ink);
+  color: var(--cream);
+  text-decoration: none;
+}
+.sx-searchbar__chip:focus-visible {
+  outline: 3px solid var(--ketchup);
+  outline-offset: 2px;
+}
+
+@media (max-width: 560px) {
+  .sx-searchbar__form {
+    gap: 0.5rem;
+  }
+  .sx-searchbar input[type='search'] {
+    height: 50px;
+    padding-left: 2.6rem;
+    padding-right: 2.6rem;
+    font-size: 1rem;
+  }
+  .sx-searchbar--hero input[type='search'] {
+    height: 56px;
+    font-size: 1rem;
+  }
+  .sx-searchbar__glyph {
+    left: 0.75rem;
+    width: 22px;
+    height: 22px;
+  }
+  .sx-searchbar__kbd {
+    display: none;
+  }
+  .sx-searchbar__go,
+  .sx-searchbar--hero .sx-searchbar__go {
+    height: auto;
+    padding: 0 1rem;
+    font-size: 0.8rem;
+  }
+  .sx-searchbar__result {
+    grid-template-columns: 52px minmax(0, 1fr) auto;
+    gap: 0.7rem;
+  }
+  .sx-searchbar__thumb {
+    width: 52px;
+    height: 52px;
+  }
+  .sx-searchband__chips-label {
+    flex-basis: 100%;
+    text-align: center;
+  }
+}
+@media (hover: none) {
+  .sx-searchbar__kbd {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sx-searchbar input[type='search'],
+  .sx-searchbar__go {
+    transition: none;
+  }
+}

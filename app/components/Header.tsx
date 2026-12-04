@@ -9,6 +9,7 @@ import type {HeaderQuery, CartApiQueryFragment} from 'storefrontapi.generated';
 import {useAside} from '~/components/Aside';
 import {WordmarkFlat} from '~/components/brand/Brand';
 import {ShelfMegaMenu, ShelfMobileTree} from '~/components/ShelfMenu';
+import {SEARCH_INPUT_ID, focusSearch} from '~/components/SearchBar';
 import {SALES_DATA_AVAILABLE} from '~/data/commerce';
 
 interface HeaderProps {
@@ -119,7 +120,15 @@ function HeaderMenuMobileToggle() {
 function SearchToggle() {
   const {open} = useAside();
   return (
-    <button className="reset" onClick={() => open('search')}>
+    <button
+      className="reset"
+      onClick={() => {
+        // The search bar under the header is the search. Fall back to the
+        // drawer only on pages that don't render it (/search itself).
+        if (document.getElementById(SEARCH_INPUT_ID)) focusSearch();
+        else open('search');
+      }}
+    >
       Search
     </button>
   );
